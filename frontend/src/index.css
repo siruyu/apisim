@@ -1,0 +1,797 @@
+/* ==========================================================================
+   APISIM CONSOLE — TACTICAL TELEMETRY & CRT TERMINAL         REV 2.6
+   Archetype 2.2 (dark, monospace, simulated hardware limits)
+   CRT #0A0A0A · phosphor #EAEAEA · hazard #E61919 · sync #4AF626
+   ========================================================================== */
+
+:root {
+  --crt: #0a0a0a;
+  --panel: #101010;
+  --panel-2: #0d0d0d;
+  --well: #060606;
+  --hairline: #262626;
+  --hairline-strong: #3a3a3a;
+  --phosphor: #eaeaea;
+  --dim: #9a9a9a;
+  --faint: #5a5a5a;
+  --hazard: #e61919;
+  --sync: #4af626;
+
+  --mono: "JetBrains Mono", "IBM Plex Mono", "Space Mono", "Courier New", monospace;
+  --display: "Archivo Black", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  border-radius: 0 !important;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--crt);
+  color: var(--phosphor);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: none;
+}
+
+::selection {
+  background: var(--hazard);
+  color: #000;
+}
+
+/* ==========================================================================
+   MECHANICAL NOISE + CRT SCANLINES (global overlays)
+   ========================================================================== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 2px,
+    rgba(0, 0, 0, 0.16) 2px 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* ==========================================================================
+   MACRO TYPOGRAPHY — display black, tight, uppercase
+   ========================================================================== */
+.display {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+  margin: 0;
+  color: var(--phosphor);
+}
+
+.d-mega {
+  font-size: clamp(2.6rem, 9vw, 11rem);
+}
+
+.d-lg {
+  font-size: clamp(1.6rem, 4.5vw, 4rem);
+}
+
+.d-md {
+  font-size: clamp(1.1rem, 2.2vw, 1.9rem);
+}
+
+.d-sm {
+  font-size: clamp(0.95rem, 1.6vw, 1.3rem);
+}
+
+/* ==========================================================================
+   MICRO TYPOGRAPHY — data labels / telemetry
+   ========================================================================== */
+.tel {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.tel--faint {
+  color: var(--faint);
+}
+.tel--data {
+  font-size: 12px;
+  color: var(--phosphor);
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* industrial markers */
+.mark {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* ==========================================================================
+   COLOR
+   ========================================================================== */
+.hazard {
+  color: var(--hazard);
+}
+.ok {
+  color: var(--sync);
+}
+.glow {
+  text-shadow: 0 0 10px rgba(234, 234, 234, 0.35);
+}
+.glow-red {
+  text-shadow: 0 0 10px rgba(230, 25, 25, 0.5);
+}
+
+/* ==========================================================================
+   FRAME / HAIRLINE SYSTEM — gap:1px + contrasting cells = razor lines
+   ========================================================================== */
+.frame {
+  border: 1px solid var(--hairline-strong);
+  background: var(--panel);
+}
+
+.frame--double {
+  border: 2px solid var(--phosphor);
+}
+
+.hair {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 0;
+}
+.hair-strong {
+  border-top: 1px solid var(--phosphor);
+}
+.hair-red {
+  border-top: 3px solid var(--hazard);
+}
+
+.h { /* header strip */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--hairline);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.h--red {
+  color: var(--hazard);
+  border-bottom-color: var(--hazard);
+}
+
+.bd {
+  padding: 14px;
+}
+
+/* ==========================================================================
+   LAYOUT — main shell
+   ========================================================================== */
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+
+/* utility strip */
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 20px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--panel-2);
+}
+.strip .seg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strip .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--faint);
+  display: inline-block;
+}
+
+/* header — hero zone */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  border-bottom: 4px solid var(--hazard);
+}
+.hero__id {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  border-right: 1px solid var(--hairline);
+  min-width: 210px;
+}
+.hero__emblem {
+  border: 2px solid var(--phosphor);
+  padding: 10px 12px;
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-align: center;
+}
+.hero__title {
+  padding: 22px 26px 18px;
+  position: relative;
+}
+.hero__title::after {
+  content: attr(data-mark);
+  position: absolute;
+  right: -14px;
+  bottom: -30px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(6rem, 16vw, 15rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(234, 234, 234, 0.08);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero__title > * {
+  position: relative;
+  z-index: 1;
+}
+.hero__title h1 {
+  margin: 0;
+}
+.hero__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  max-width: 760px;
+}
+.hero__clock {
+  display: grid;
+  place-content: center;
+  text-align: right;
+  padding: 14px 24px;
+  border-left: 1px solid var(--hairline);
+  min-width: 200px;
+}
+
+/* telemetry rail (left column under header) */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--hairline);
+  border-right: 1px solid var(--hairline-strong);
+}
+.rail__cell {
+  background: var(--panel-2);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rail__kpi {
+  font-family: var(--display);
+  font-size: var(--kpi, 26px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* content responsive grid */
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.main-area {
+  background-image: linear-gradient(
+      to right,
+      rgba(234, 234, 234, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(234, 234, 234, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero__clock {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    text-align: left;
+  }
+}
+
+/* ==========================================================================
+   TICKER
+   ========================================================================== */
+.ticker {
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--hairline);
+  padding: 7px 0;
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.ticker__track {
+  display: inline-block;
+  padding-right: 6px;
+  will-change: transform;
+  animation: ticker-scroll 36s linear infinite;
+}
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
+   NAV
+   ========================================================================== */
+.nav {
+  display: flex;
+  border-bottom: 2px solid var(--phosphor);
+  background: var(--panel-2);
+}
+.nav__btn {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  padding: 13px 22px;
+  cursor: pointer;
+}
+.nav__btn:hover {
+  color: var(--phosphor);
+}
+.nav__btn--active {
+  color: #000;
+  background: var(--phosphor);
+}
+.nav__btn--active::before {
+  content: "▮ ";
+}
+
+/* ==========================================================================
+   BUTTONS / FIELDS
+   ========================================================================== */
+.btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background 80ms steps(2), color 80ms steps(2);
+}
+.btn:hover {
+  background: var(--phosphor);
+  color: #000;
+}
+.btn--red {
+  color: var(--hazard);
+  border-color: var(--hazard);
+}
+.btn--red:hover {
+  background: var(--hazard);
+  color: #000;
+}
+.btn--solid {
+  background: var(--phosphor);
+  color: #000;
+  border-color: var(--phosphor);
+}
+.btn--solid:hover {
+  background: var(--crt);
+  color: var(--phosphor);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.field {
+  width: 100%;
+  background: var(--well);
+  border: 1px solid var(--hairline-strong);
+  color: var(--phosphor);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 8px 9px;
+  outline: 0;
+  font-variant-numeric: tabular-nums;
+}
+.field:focus {
+  border-color: var(--phosphor);
+  box-shadow: inset 0 0 0 1px var(--phosphor);
+}
+select.field option {
+  background: var(--panel);
+}
+.field-label {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 5px;
+}
+
+/* ==========================================================================
+   TELEMETRY TABLE
+   ========================================================================== */
+dl.tt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  margin: 0;
+}
+dl.tt dt,
+dl.tt dd {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+}
+dl.tt dt {
+  color: var(--faint);
+  text-transform: uppercase;
+}
+dl.tt dd {
+  text-align: right;
+  color: var(--phosphor);
+}
+
+/* ==========================================================================
+   METERS / LEDS / ASSETS
+   ========================================================================== */
+.meter {
+  height: 10px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--well);
+  overflow: hidden;
+}
+.meter__fill {
+  height: 100%;
+  width: 3%;
+  transition: width 500ms steps(8);
+}
+.meter__fill--ok {
+  background: var(--sync);
+}
+.meter__fill--warn {
+  background: var(--hazard);
+}
+.mf-warn {
+  animation: warn-blink 0.9s steps(2) infinite;
+}
+@keyframes warn-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.led {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border: 1px solid var(--faint);
+  margin-right: 7px;
+}
+.led--ok {
+  background: var(--sync);
+  border-color: var(--sync);
+  box-shadow: 0 0 6px rgba(74, 246, 38, 0.5);
+}
+.led--deny {
+  background: var(--hazard);
+  border-color: var(--hazard);
+  box-shadow: 0 0 6px rgba(230, 25, 25, 0.5);
+}
+.led--idle {
+  background: transparent;
+}
+
+.barcode {
+  display: inline-block;
+  height: 12px;
+  width: 90px;
+  opacity: 0.7;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--phosphor) 0 1px,
+    transparent 1px 3px,
+    var(--phosphor) 3px 4px,
+    transparent 4px 6px,
+    var(--phosphor) 6px 7px
+  );
+}
+.stripes {
+  height: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hazard) 0 14px,
+    var(--crt) 14px 28px
+  );
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.crosshair {
+  color: var(--hazard);
+  font-weight: 700;
+}
+.crosshair::before {
+  content: "+ ";
+}
+
+/* ==========================================================================
+   HISTORY / HOURLY PROFILE (24-point allow/deny bars)
+   ========================================================================== */
+.hist {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+  align-items: end;
+  height: 64px;
+  margin-top: 10px;
+}
+.hist__col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1px;
+  height: 100%;
+  position: relative;
+}
+.hist__bar {
+  width: 100%;
+  min-height: 1px;
+}
+.hist__bar--deny {
+  background: var(--hazard);
+}
+.hist__bar--allow {
+  background: var(--sync);
+}
+.hist__lbl {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin-top: 4px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.hist__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ==========================================================================
+   READOUT / MODAL
+   ========================================================================== */
+.readout {
+  background: var(--well);
+  border: 1px solid var(--hairline-strong);
+  padding: 12px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--phosphor);
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.modal__panel {
+  width: min(480px, 94vw);
+  border: 2px solid var(--phosphor);
+  background: var(--panel);
+}
+
+/* ==========================================================================
+   ANIMATION
+   ========================================================================== */
+@keyframes sweep {
+  0% {
+    top: -30%;
+  }
+  100% {
+    top: 130%;
+  }
+}
+.sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(74, 246, 38, 0.05), transparent);
+  animation: sweep 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes flash-ok {
+  0% {
+    background: rgba(74, 246, 38, 0.18);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@keyframes flash-no {
+  0% {
+    background: rgba(230, 25, 25, 0.2);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.flash-ok {
+  animation: flash-ok 500ms steps(3) forwards;
+}
+.flash-no {
+  animation: flash-no 500ms steps(3) forwards;
+}
+
+@keyframes boot {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.boot {
+  animation: boot 500ms steps(6) forwards;
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.cursor::after {
+  content: "▮";
+  color: var(--sync);
+  animation: cursor-blink 1s steps(1) infinite;
+  margin-left: 2px;
+}
+
+/* ==========================================================================
+   UTIL
+   ========================================================================== */
+.row {
+  display: flex;
+  align-items: center;
+}
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.gap-1 {
+  gap: 8px;
+}
+.gap-2 {
+  gap: 16px;
+}
+.gap-3 {
+  gap: 24px;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.mt-1 {
+  margin-top: 10px;
+}
+.mt-2 {
+  margin-top: 18px;
+}
+.mb-1 {
+  margin-bottom: 8px;
+}
+.mb-2 {
+  margin-bottom: 16px;
+}
+
+.box {
+  border: 1px solid var(--hairline-strong);
+  background: var(--panel-2);
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .hero__id {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .nav__btn {
+    padding: 12px 12px;
+    font-size: 10px;
+  }
+}
